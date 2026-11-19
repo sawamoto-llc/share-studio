@@ -560,7 +560,11 @@
       camStream.getTracks().forEach(function (t) { t.stop(); });
       camStream = null;
     }
-    var constraints = { video: deviceId ? { deviceId: { exact: deviceId } } : true, audio: false };
+    // 丸窓は小さいので、映像は 640x480・毎秒15コマで十分(共有する動画がカクつかないようPCの負担を減らす)。
+    // ideal=「できればこの値」なので、対応していないカメラでも断られない
+    var videoWant = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15 } };
+    if (deviceId) videoWant.deviceId = { exact: deviceId };
+    var constraints = { video: videoWant, audio: false };
     return navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
       camStream = stream;
       cam.srcObject = stream;
@@ -1183,14 +1187,14 @@
   function blurLoop() {
     if (!blurOn) return;
     if (segmenter && camStream && cam.videoWidth && !segBusy) {
-      // 処理は640px幅まで縮小(負荷を抑える)
-      var scale = Math.min(1, 640 / cam.videoWidth);
+      // 処理は480px幅まで縮小(負荷を抑える。丸窓の大きさならこれで粗く見えない)
+      var scale = Math.min(1, 480 / cam.videoWidth);
       var w = Math.round(cam.videoWidth * scale), h = Math.round(cam.videoHeight * scale);
       if (camCanvas.width !== w || camCanvas.height !== h) { camCanvas.width = w; camCanvas.height = h; }
       segBusy = true;
       segmenter.send({ image: cam }).catch(function () { segBusy = false; });
     }
-    setTimeout(function () { requestAnimationFrame(blurLoop); }, 40);  // 約25コマ/秒まで
+    setTimeout(function () { requestAnimationFrame(blurLoop); }, 66);  // 約15コマ/秒まで(カメラのコマ数に合わせる)
   }
 
   function setBlur(on) {
