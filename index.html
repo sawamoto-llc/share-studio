@@ -1151,11 +1151,13 @@
     if (segLoading) return segLoading;
     segLoading = new Promise(function (resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js';
+      // 部品は外部の配布サイトからではなく、このサイト内(vendor/)に置いたものを読む(2026-12-17。配布サイト側の事故の影響を受けないため)
+      var SEG_BASE = 'vendor/selfie_segmentation/';
+      sc.src = SEG_BASE + 'selfie_segmentation.js';
       sc.onload = function () {
         try {
           var seg = new SelfieSegmentation({ locateFile: function (f) {
-            return 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/' + f;
+            return SEG_BASE + f;
           }});
           seg.setOptions({ modelSelection: 1, selfieMode: false });  // 1=横長向け(軽い)
           seg.onResults(drawBlurred);

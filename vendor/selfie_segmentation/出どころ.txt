@@ -1,0 +1,5 @@
+背景ぼかしの部品(MediaPipe Selfie Segmentation)
+版: @mediapipe/selfie_segmentation 0.1.1675465747(Google・Apache License 2.0)
+取得元: https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/
+取得日: 2026-12-17(配布元の照合値 SHA-256 と全ファイル一致を確認)
+中身は一切変えていない。外部の配布サイトに頼らないよう、このサイト内に置いている。
