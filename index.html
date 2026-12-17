@@ -1184,6 +1184,12 @@
     cctx.drawImage(results.image, 0, 0, w, h);
     cctx.restore();
     segBusy = false;
+    // 最初の1コマが描けてから、ぼかした映像に切り替える。
+    // それまでは普通の映像を映しておく(部品の準備中に丸が真っ黒になるのを防ぐ。2026-12-17)
+    if (blurOn && !camWrap.classList.contains('blurOn')) {
+      camWrap.classList.add('blurOn');
+      blurBtn.textContent = '🌫 ぼかし中';
+    }
   }
 
   function blurLoop() {
@@ -1204,8 +1210,7 @@
       blurBtn.textContent = '🌫 読み込み中…';
       loadSegmenter().then(function () {
         blurOn = true;
-        camWrap.classList.add('blurOn');
-        blurBtn.textContent = '🌫 ぼかし中';
+        blurBtn.textContent = '🌫 準備中…';   // 切り替えは drawBlurred で最初の1コマが描けたとき
         savePref('blur', '1');
         blurLoop();
       }).catch(function () {
